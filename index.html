@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1E2A2F" />
+    <meta name="theme-color" content="#0F766E" />
     <meta
       name="description"
-      content="Reporte de campo con geolocalización consciente y reutilizable."
+      content="Geolocalización consciente y reutilizable con geo-helper.js"
     />
-    <title>Bitácora de Campo</title>
+    <title>Geolocalización</title>
 
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" href="./icons/icon-192.png" type="image/png" />
@@ -16,92 +16,40 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="encabezado">
-      <svg class="encabezado__marca" viewBox="0 0 48 48" aria-hidden="true">
-        <circle
-          cx="24"
-          cy="24"
-          r="21"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        />
-        <circle
-          cx="24"
-          cy="24"
-          r="13"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1"
-          opacity=".55"
-        />
-        <path
-          d="M24 6 L28 24 L24 42 L20 24 Z"
-          fill="currentColor"
-          opacity=".9"
-        />
-        <circle cx="24" cy="24" r="2.6" fill="#F3EEE3" />
-      </svg>
-      <div>
-        <p class="encabezado__sobretitulo">Tema 6.3 Geolocalización</p>
-        <h1 class="encabezado__titulo">Bitácora de Campo</h1>
-      </div>
-    </header>
-
     <main class="contenedor">
-      <!-- Formulario del reporte técnico -->
-      <section class="tarjeta" aria-labelledby="tituloReporte">
-        <h2 id="tituloReporte" class="tarjeta__titulo">Reporte técnico</h2>
-        <p class="tarjeta__texto">
-          Describe la incidencia y adjunta el punto donde te encuentras.
+      <header class="encabezado">
+        <h1>Geolocalización</h1>
+        <p>
+          Adjunta tu ubicación con tu consentimiento. Si no está disponible,
+          podrás elegir tu zona manualmente.
         </p>
+      </header>
 
-        <form id="formReporte" class="formulario">
-          <label for="descripcion" class="formulario__etiqueta"
-            >Descripción de la incidencia</label
-          >
-          <textarea
-            id="descripcion"
-            name="descripcion"
-            rows="3"
-            placeholder="Ejemplo: fuga en la toma de agua del edificio B"
-          ></textarea>
-
-          <button type="button" id="btnAdjuntar" class="boton boton--principal">
-            Adjuntar mi ubicación
-          </button>
-        </form>
+      <!-- Botón principal -->
+      <section class="tarjeta">
+        <button type="button" id="btnAdjuntar" class="boton boton--principal">
+          Adjuntar mi ubicación
+        </button>
       </section>
 
-      <!-- Paso 1 del flujo ético: tarjeta de Pre-Permiso -->
+      <!-- Tarjeta de Pre-Permiso -->
       <section
         id="tarjetaPrePermiso"
         class="tarjeta tarjeta--prepermiso"
         hidden
       >
-        <span class="sello">Antes de continuar</span>
-        <h2 class="tarjeta__titulo">¿Por qué pedimos tu ubicación?</h2>
-        <p class="tarjeta__texto">
+        <h2>¿Por qué pedimos tu ubicación?</h2>
+        <p>
           Necesitamos tu ubicación aproximada para adjuntar las coordenadas al
-          reporte técnico y calcular la sucursal más cercana. Solo se lee una
-          vez, en este momento, y nunca en segundo plano.
+          reporte técnico y calcular la sucursal más cercana.
         </p>
-        <div class="acciones">
-          <button
-            type="button"
-            id="btnConfirmarUbicacion"
-            class="boton boton--acento"
-          >
-            Compartir mi ubicación
-          </button>
-          <button
-            type="button"
-            id="btnElegirManual"
-            class="boton boton--fantasma"
-          >
-            Prefiero elegir mi zona
-          </button>
-        </div>
+        <button
+          type="button"
+          id="btnConfirmarUbicacion"
+          class="boton boton--principal"
+        >
+          Compartir mi ubicación
+        </button>
       </section>
 
       <!-- Estado: cargando o error -->
@@ -113,75 +61,64 @@
         hidden
       >
         <span class="estado__indicador" aria-hidden="true"></span>
-        <p id="textoEstado" class="estado__texto"></p>
+        <p id="textoEstado"></p>
       </section>
 
       <!-- Resultado e indicador de calidad de señal -->
-      <section id="resultado" class="tarjeta tarjeta--resultado" hidden>
-        <div class="lente" aria-hidden="true">
-          <span class="lente__anillo lente__anillo--1"></span>
-          <span class="lente__anillo lente__anillo--2"></span>
-          <span class="lente__anillo lente__anillo--3"></span>
-          <span id="halo" class="lente__halo"></span>
-          <span class="lente__punto"></span>
-        </div>
-
-        <div class="lectura">
+      <section id="resultado" class="tarjeta" hidden>
+        <div class="resultado__cabecera">
+          <h2>Ubicación obtenida</h2>
           <span id="etiquetaPrecision" class="insignia"></span>
-
-          <dl class="datos">
-            <div class="datos__fila">
-              <dt>Latitud</dt>
-              <dd id="valorLatitud"></dd>
-            </div>
-            <div class="datos__fila">
-              <dt>Longitud</dt>
-              <dd id="valorLongitud"></dd>
-            </div>
-            <div class="datos__fila datos__fila--destacada">
-              <dt>Margen de error</dt>
-              <dd><span id="valorPrecision"></span> m</dd>
-            </div>
-            <div class="datos__fila">
-              <dt>Lectura fijada</dt>
-              <dd id="valorTimestamp"></dd>
-            </div>
-          </dl>
         </div>
+
+        <p class="precision">
+          <span id="valorPrecision"></span> m
+          <span class="precision__texto">de margen de error</span>
+        </p>
+
+        <dl class="datos">
+          <div class="datos__fila">
+            <dt>Latitud</dt>
+            <dd id="valorLatitud"></dd>
+          </div>
+          <div class="datos__fila">
+            <dt>Longitud</dt>
+            <dd id="valorLongitud"></dd>
+          </div>
+          <div class="datos__fila">
+            <dt>Hora de la lectura</dt>
+            <dd id="valorTimestamp"></dd>
+          </div>
+        </dl>
       </section>
 
       <!-- Plan B: selector manual de zona -->
-      <section id="selectorManual" class="tarjeta tarjeta--manual" hidden>
-        <h2 class="tarjeta__titulo">Elige tu zona manualmente</h2>
-        <p class="tarjeta__texto">
-          Tu reporte puede continuar sin coordenadas exactas.
-        </p>
+      <section id="selectorManual" class="tarjeta" hidden>
+        <h2>Elige tu zona manualmente</h2>
 
         <div id="instruccionesPermiso" class="instrucciones" hidden>
-          <p class="instrucciones__titulo">
-            El permiso de ubicación está bloqueado
+          <p>
+            <strong>El permiso de ubicación está bloqueado.</strong> Para
+            reactivarlo:
           </p>
-          <p>Para reactivarlo:</p>
           <ul>
             <li>
-              <strong>Chrome (Android o laptop):</strong> toca el ícono junto a
-              la dirección, entra a Permisos y cambia Ubicación a Permitir.
+              Chrome (Android o laptop): toca el ícono junto a la dirección,
+              entra a Permisos y cambia Ubicación a Permitir.
             </li>
             <li>
-              <strong>Safari (iPhone):</strong> Ajustes, Apps, Safari,
-              Ubicación, y elige Preguntar o Permitir.
+              Safari (iPhone): Ajustes, Apps, Safari, Ubicación, y elige
+              Preguntar o Permitir.
             </li>
             <li>
-              <strong>PWA instalada en iPhone:</strong> sus permisos son
-              independientes de Safari, revísalos dentro de la app.
+              PWA instalada en iPhone: sus permisos son independientes de
+              Safari.
             </li>
           </ul>
           <p>Después recarga la página.</p>
         </div>
 
-        <label for="zonaManual" class="formulario__etiqueta"
-          >Zona o ciudad</label
-        >
+        <label for="zonaManual">Zona o ciudad</label>
         <div class="selector">
           <select id="zonaManual">
             <option value="">Selecciona una zona</option>
@@ -193,30 +130,17 @@
             <option value="Yautepec">Yautepec</option>
             <option value="Xochitepec">Xochitepec</option>
           </select>
-          <button type="button" id="btnUsarZona" class="boton boton--principal">
+          <button
+            type="button"
+            id="btnUsarZona"
+            class="boton boton--secundario"
+          >
             Usar esta zona
           </button>
         </div>
         <p id="zonaConfirmada" class="zona-confirmada" hidden></p>
       </section>
-
-      <!-- Reutilización del helper desde otra función (Fragmento C, ejemplo 2) -->
-      <section class="tarjeta tarjeta--secundaria">
-        <h2 class="tarjeta__titulo tarjeta__titulo--chico">
-          Sucursales cercanas
-        </h2>
-        <p class="tarjeta__texto">
-          Lectura rápida de baja precisión, reutilizando el mismo módulo.
-        </p>
-        <button type="button" id="btnSucursales" class="boton boton--fantasma">
-          Buscar sucursales cercanas
-        </button>
-      </section>
     </main>
-
-    <footer class="pie">
-      <p>Desarrollo de Aplicaciones Web Progresivas</p>
-    </footer>
 
     <!-- Orden de carga: primero el helper, después la app que lo consume -->
     <script src="./geo-helper.js"></script>

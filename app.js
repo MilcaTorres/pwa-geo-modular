@@ -1,22 +1,19 @@
 // app.js - Lógica de UI, flujo de Pre-Permiso y consumo de geo-helper.js
 // No toca navigator.geolocation directamente: todo pasa por el helper.
 
-const campoDescripcion = document.getElementById("descripcion");
 const btnAdjuntar = document.getElementById("btnAdjuntar");
 
 const tarjetaPrePermiso = document.getElementById("tarjetaPrePermiso");
 const btnConfirmarUbicacion = document.getElementById("btnConfirmarUbicacion");
-const btnElegirManual = document.getElementById("btnElegirManual");
 
 const seccionEstado = document.getElementById("estado");
 const textoEstado = document.getElementById("textoEstado");
 
 const seccionResultado = document.getElementById("resultado");
-const halo = document.getElementById("halo");
 const etiquetaPrecision = document.getElementById("etiquetaPrecision");
+const valorPrecision = document.getElementById("valorPrecision");
 const valorLatitud = document.getElementById("valorLatitud");
 const valorLongitud = document.getElementById("valorLongitud");
-const valorPrecision = document.getElementById("valorPrecision");
 const valorTimestamp = document.getElementById("valorTimestamp");
 
 const selectorManual = document.getElementById("selectorManual");
@@ -24,8 +21,6 @@ const instruccionesPermiso = document.getElementById("instruccionesPermiso");
 const zonaManual = document.getElementById("zonaManual");
 const btnUsarZona = document.getElementById("btnUsarZona");
 const zonaConfirmada = document.getElementById("zonaConfirmada");
-
-const btnSucursales = document.getElementById("btnSucursales");
 
 // Menos de 30 m se considera precisión GPS alta
 const UMBRAL_PRECISION_ALTA = 30;
@@ -46,12 +41,6 @@ function ocultarEstado() {
   seccionEstado.hidden = true;
 }
 
-// Escala logarítmica para el halo: 1 m ocupa 12% de la lente, 10,000 m o más el 100%
-function calcularTamanoHalo(metros) {
-  const proporcion = Math.log10(Math.max(metros, 1)) / 4;
-  return Math.min(12 + proporcion * 88, 100);
-}
-
 // Indicador de calidad de señal basado en precisionMetros (coords.accuracy)
 function renderizarResultadoUbicacion(ubicacion) {
   ocultarEstado();
@@ -65,20 +54,12 @@ function renderizarResultadoUbicacion(ubicacion) {
     ? "insignia insignia--alta"
     : "insignia insignia--aproximada";
 
-  seccionResultado.classList.toggle("es-alta", esPrecisionAlta);
-  seccionResultado.classList.toggle("es-aproximada", !esPrecisionAlta);
-
-  valorLatitud.textContent = ubicacion.latitud.toFixed(6);
-  valorLongitud.textContent = ubicacion.longitud.toFixed(6);
   valorPrecision.textContent =
     ubicacion.precisionMetros.toLocaleString("es-MX");
+  valorLatitud.textContent = ubicacion.latitud.toFixed(6);
+  valorLongitud.textContent = ubicacion.longitud.toFixed(6);
   valorTimestamp.textContent = new Date(ubicacion.timestamp).toLocaleTimeString(
     "es-MX",
-  );
-
-  halo.style.setProperty(
-    "--halo",
-    calcularTamanoHalo(ubicacion.precisionMetros) + "%",
   );
 
   seccionResultado.hidden = false;
@@ -99,16 +80,8 @@ function reiniciarVistas() {
   ocultarEstado();
 }
 
-function leerDatosFormulario() {
-  return {
-    descripcion: campoDescripcion.value.trim(),
-    fechaReporte: new Date().toISOString(),
-  };
-}
+// Fragmento C: consumo del helper
 
-//Fragmento C: Reutilización del helper desde múltiples funciones
-
-// Ejemplo de uso 1: Adjuntar coordenadas al enviar un reporte técnico
 function enviarReporteConUbicacion(datosFormulario) {
   mostrarCargando("Obteniendo coordenadas...");
 
@@ -130,24 +103,6 @@ function enviarReporteConUbicacion(datosFormulario) {
     });
 }
 
-// Ejemplo de uso 2: Lectura rápida de baja precisión para filtrar sucursales cercanas
-function buscarSucursalesCercanas() {
-  return obtenerUbicacionActual({
-    enableHighAccuracy: false,
-    maximumAge: 60000,
-  })
-    .then((ubicacion) => {
-      console.log(
-        `Filtrando sucursales cerca de ${ubicacion.latitud}, ${ubicacion.longitud}`,
-      );
-      renderizarResultadoUbicacion(ubicacion);
-    })
-    .catch((error) => {
-      mostrarMensajeError(error.message);
-      habilitarSelectorManualZona();
-    });
-}
-
 // Flujo de Pre-Permiso
 
 btnAdjuntar.addEventListener("click", () => {
@@ -156,7 +111,7 @@ btnAdjuntar.addEventListener("click", () => {
   consultarEstadoPermisoGeo().then((estado) => {
     if (estado === "granted") {
       // Ya hay permiso: lectura directa
-      enviarReporteConUbicacion(leerDatosFormulario());
+      enviarReporteConUbicacion({});
     } else if (estado === "prompt") {
       // Aún no decide: primero la tarjeta explicativa
       tarjetaPrePermiso.hidden = false;
@@ -173,11 +128,7 @@ btnAdjuntar.addEventListener("click", () => {
 // Confirmación explícita: este clic dispara el diálogo nativo
 btnConfirmarUbicacion.addEventListener("click", () => {
   tarjetaPrePermiso.hidden = true;
-  enviarReporteConUbicacion(leerDatosFormulario());
-});
-
-btnElegirManual.addEventListener("click", () => {
-  habilitarSelectorManualZona(false);
+  enviarReporteConUbicacion({});
 });
 
 btnUsarZona.addEventListener("click", () => {
@@ -186,26 +137,13 @@ btnUsarZona.addEventListener("click", () => {
     return;
   }
 
-  const paqueteManual = Object.assign({}, leerDatosFormulario(), {
-    zonaManual: zonaManual.value,
-  });
-  console.log("Paquete con zona manual:", paqueteManual);
-
+  console.log("Zona seleccionada manualmente:", zonaManual.value);
   ocultarEstado();
-  zonaConfirmada.textContent =
-    "Zona registrada en el reporte: " + zonaManual.value;
+  zonaConfirmada.textContent = "Zona registrada: " + zonaManual.value;
   zonaConfirmada.hidden = false;
 });
 
-btnSucursales.addEventListener("click", () => {
-  reiniciarVistas();
-  mostrarCargando("Buscando sucursales cercanas...");
-  buscarSucursalesCercanas();
-});
-
-// ---------------------------------------------------------------------------
 // Registro del Service Worker
-// ---------------------------------------------------------------------------
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
