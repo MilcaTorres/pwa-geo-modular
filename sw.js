@@ -1,4 +1,4 @@
-const CACHE_NOMBRE = "pwa-geo-modular-v1";
+const CACHE_NOMBRE = "pwa-geo-modular-v2";
 
 const APP_SHELL = [
   "./",
